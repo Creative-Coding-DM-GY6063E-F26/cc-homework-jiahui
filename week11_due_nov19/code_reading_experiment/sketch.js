@@ -106,11 +106,10 @@ function buildBlooms() {// Create DayBloom objects for each diary entry
   blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
 }
 
-function metricRange(key) {
+function metricRange(key) { //@nefelih takes in a key (what data point in the days object it wants to access) and returns the minimum and maximum steps days
   let values = diary.days.map((d) => d[key]);
   return { min: min(values), max: max(values) };
 }
-
 
 function average(key) {
   let total = diary.days.reduce((sum, d) => sum + d[key], 0);
@@ -125,7 +124,7 @@ function drawHub() {
   push();
   translate(width / 2, height / 2);
 
-  blooms.forEach((b) => {
+  blooms.forEach((b) => { //@nefelih adjust the stroke of each bloom based on mood and the weight on sleep
     stroke(b.mood.hue, 40, 80, 40);
     strokeWeight(map(b.entry.sleep, 4, 10, 0.5, 6));
     line(0, 0, b.x - width / 2, b.y - height / 2);
@@ -136,7 +135,7 @@ function drawHub() {
   strokeWeight(1);
   circle(0, 0, hubSize);
 
-  let sweep = map(millis() % 7000, 0, 7000, 0, TWO_PI) - HALF_PI;
+  let sweep = map(millis() % 7000, 0, 7000, 0, TWO_PI) - HALF_PI; 
   rotate(sweep);
   stroke(0, 0, 100, 60);
   line(hubSize / 2, 0, 150, 0);
@@ -161,7 +160,7 @@ function drawSparks() {
   sparks = sparks.filter((s) => s.life > 0);
 }
 
-function burst(bloom) {
+function burst(bloom) { //@nefelih creates particle effects "sparks"
   let count = (bloom.entry.coffee + 1) * 8;
   for (let i = 0; i < count; i++) {
     sparks.push({
@@ -200,7 +199,6 @@ function playWeek() {
     }, i * 450);
   });
 }
-// @mocha404 when the function mousepressed is clicked it sorts through the bloom.filter and looks for what contains the location of the mouse on the x and y axis
 
 function mousePressed() {
   let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
@@ -210,25 +208,22 @@ function mousePressed() {
     burst(clicked[0]);
   }
 }
-//@mocha404 when you press the S key it sorts the bloom varible
-// when p is pressed sound will be played 
-// pressing keys 1-4 it pulls the from the list of entries in the array
 
 function keyPressed() {
-  if (key === "s") {
+  if (key === "s") { //@nefelih if you press s, sort the blooms using buildBlooms function (low to high)
     sorted = !sorted;
     buildBlooms();
-  } else if (key === "p") {
+  } else if (key === "p") { //@nefelih if you press p start the sound manager
     startSound();
     playWeek();
-  } else if (key >= "1" && key <= "4") {
+  } else if (key >= "1" && key <= "4") { //@nefelih which number key you press determines what "metric" it uses from the data collected each day, if none is selected, the metric is steps
     metric = Object.keys(diary.units)[int(key) - 1];
     metricMenu.selected(metric);
     buildBlooms();
   }
 }
 
-class DayBloom {
+class DayBloom { //@nefelih an object/class DayBloom constructed in buildBloom function
   constructor(entry, index, total, range) {
     this.entry = entry;
     this.mood = diary.moods[entry.mood];
@@ -241,11 +236,11 @@ class DayBloom {
     this.grow = 0;
   }
 
-  update() {
+  update() { //@nefelih if it is growing, lerp/smoothly transition to new size
     this.grow = lerp(this.grow, 1, 0.08);
   }
 
-  display(isSpotlit) {
+  display(isSpotlit) { //@nefelih if the mouse hovers over the bloom, have the bloom "bloom"
     let lit = isSpotlit || this.contains(mouseX, mouseY);
 
     push();
@@ -264,7 +259,7 @@ class DayBloom {
     }
     endShape(CLOSE);
 
-    if (this.entry.sleep >= diary.goals.sleep) {
+    if (this.entry.sleep >= diary.goals.sleep) { //@nefelih if there is less sleep than the goal sleep amount, do not fill, and change the stroke
       noFill();
       stroke(0, 0, 100, 60);
       circle(0, 0, this.size * 1.3 * this.grow);
@@ -277,7 +272,7 @@ class DayBloom {
     text(this.entry.day, this.x, this.y);
   }
 
-  contains(mx, my) {
+  contains(mx, my) { //@nefelih function returning if the mouse is within the area of the bloom
     return dist(mx, my, this.x, this.y) < this.size * 0.6;
   }
 }
