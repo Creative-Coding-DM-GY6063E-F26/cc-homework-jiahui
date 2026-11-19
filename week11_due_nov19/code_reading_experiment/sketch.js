@@ -43,9 +43,9 @@ let metricMenu;
 
 function setup() {
   createCanvas(600, 600);
-  colorMode(HSB, 360, 100, 100, 100);
+  colorMode(HSB, 360, 100, 100, 100);// some funtion
 
-  createElement("h2", `${diary.title} (${diary.collected})`);
+  createElement("h2", `${diary.title} (${diary.collected})`); //some function
 
   let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps);
   createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`);
@@ -67,13 +67,13 @@ function setup() {
 
   setInterval(() => {
     spotlight = (spotlight + 1) % blooms.length;
-  }, 2500);
+  }, 2500);//creating a loop
 }
 
 function draw() {
   background(230, 30, 12);
 
-  drawHub();
+  drawHub();// some function
 
   blooms.forEach((bloom, i) => {
     bloom.update();
