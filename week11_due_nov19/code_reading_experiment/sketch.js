@@ -28,10 +28,10 @@ const diary = {
     { day: "Sun", sleep: 6.9, coffee: 1, steps: 5600, screen: 8.8, mood: "calm", tags: ["laundry", "reading"] }
   ]
 };
-
+// geratanvi: from what i understand 220 is the starting frequency for the sound, and the numbers in the scale are used to create different notes from that frequency. 
 const baseFreq = 220;
 const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
-
+// geratanvi: bloom and sparks are arrays that will store the visual elements, the default metric is set to steps, while sorted and spotlight seem to control how the visuals are organised 
 let blooms = [];
 let sparks = [];
 let metric = "steps";
@@ -40,7 +40,7 @@ let spotlight = 0;
 let osc;
 let caption;
 let metricMenu;
-
+// geratanvi: this is going to create a canvas 600x600 and switch colours from hsb to rgb. 
 function setup() {
   createCanvas(600, 600);
   colorMode(HSB, 360, 100, 100, 100);
@@ -57,19 +57,19 @@ function setup() {
     metric = metricMenu.value();
     buildBlooms();
   });
-
+// gertanvi: this section sets up both sounds and visuals, the oscilator starts silently and builbloom() seems to generate flowers using the diary data
   caption = createP("");
 
   osc = new p5.Oscillator("triangle");
   osc.amp(0);
 
   buildBlooms();
-
+// geratanvi: automatically moves the spotlight from one bloom to another in every 2.5 seconds, I think the % makes sure it starts again from the first bloom instead of going past the end of the array. 
   setInterval(() => {
     spotlight = (spotlight + 1) % blooms.length;
   }, 2500);
 }
-
+//geratanvi: i understand this as main animation loop 
 function draw() {
   background(230, 30, 12);
 
@@ -81,7 +81,7 @@ function draw() {
   });
 
   drawSparks();
-
+//geratanvi: when the mouse moves over another bloom, that one takes priority and its information gets displayed instead.
   let shown = blooms[spotlight];
   let hovered = blooms.find((b) => b.contains(mouseX, mouseY));
   if (hovered) {
