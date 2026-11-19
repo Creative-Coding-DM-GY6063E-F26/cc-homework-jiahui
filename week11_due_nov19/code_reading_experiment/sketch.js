@@ -111,6 +111,7 @@ function metricRange(key) {
   return { min: min(values), max: max(values) };
 }
 
+
 function average(key) {
   let total = diary.days.reduce((sum, d) => sum + d[key], 0);
   return total / diary.days.length;
@@ -199,6 +200,7 @@ function playWeek() {
     }, i * 450);
   });
 }
+// @mocha404 when the function mousepressed is clicked it sorts through the bloom.filter and looks for what contains the location of the mouse on the x and y axis
 
 function mousePressed() {
   let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
@@ -208,6 +210,9 @@ function mousePressed() {
     burst(clicked[0]);
   }
 }
+//@mocha404 when you press the S key it sorts the bloom varible
+// when p is pressed sound will be played 
+// pressing keys 1-4 it pulls the from the list of entries in the array
 
 function keyPressed() {
   if (key === "s") {
