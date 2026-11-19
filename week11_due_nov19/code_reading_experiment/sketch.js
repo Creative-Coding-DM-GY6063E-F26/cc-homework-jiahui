@@ -1,3 +1,5 @@
+//@kristitang-dev
+//Below are the dataset
 const diary = {
   title: "One Week, Logged",
   collected: "Nov 10 - Nov 16",
@@ -45,20 +47,20 @@ function setup() {
   createCanvas(600, 600);
   colorMode(HSB, 360, 100, 100, 100);
 
-  createElement("h2", `${diary.title} (${diary.collected})`);
+  createElement("h2", `${diary.title} (${diary.collected})`);//Create titles
 
-  let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps); //@nefelih creates a variable that stores the days that you completed more than your goal number of steps
-  createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`);
+  let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps);
+  createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`); //Show active/current day
 
-  metricMenu = createSelect(); //@nefelih creates a menu
+  metricMenu = createSelect();
   Object.keys(diary.units).forEach((key) => metricMenu.option(key));
-  metricMenu.selected(metric); //@nefelih choose steps from days object
-  metricMenu.changed(() => { //@nefelih when it changes, call buildlBlooms
+  metricMenu.selected(metric);
+  metricMenu.changed(() => {
     metric = metricMenu.value();
     buildBlooms();
   });
 
-  caption = createP("");
+  caption = createP("");//initalize
 
   osc = new p5.Oscillator("triangle");
   osc.amp(0);
@@ -67,7 +69,7 @@ function setup() {
 
   setInterval(() => {
     spotlight = (spotlight + 1) % blooms.length;
-  }, 2500);
+  }, 2500); //change spotlight every 2.5s
 }
 
 function draw() {
@@ -90,21 +92,21 @@ function draw() {
   caption.html(shown.entry.day + ": " + shown.entry[metric] + " " + diary.units[metric]);
 }
 
-function buildBlooms() { //@nefelih a function that takes no arguments that calls DayBloom based off of a sorted array of days from the diary
-  let range = metricRange(metric); 
+function buildBlooms() {// Create DayBloom objects for each diary entry
+  let range = metricRange(metric);
   let entries = diary.days;
   if (sorted) {
     let copy = [];
     entries.forEach((entry) => {
       copy.push(entry);
     });
-    copy.sort((a, b) => b[metric] - a[metric]); //@nefelih sorts based off of steps per day
+    copy.sort((a, b) => b[metric] - a[metric]);
     entries = copy;
   }
   blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
 }
 
-function metricRange(key) { //@nefelih returns a sorted list of days by min -> max of number of steps per day
+function metricRange(key) {
   let values = diary.days.map((d) => d[key]);
   return { min: min(values), max: max(values) };
 }
@@ -114,7 +116,7 @@ function average(key) {
   return total / diary.days.length;
 }
 
-function drawHub() { //@nefelih create a bloom of "circles" <- each circle is a "hub" correlating to the number of steps per day
+function drawHub() {
   let avg = average(metric);
   let range = metricRange(metric);
   let hubSize = map(avg, range.min, range.max, 60, 160);
@@ -200,7 +202,7 @@ function playWeek() {
 
 function mousePressed() {
   let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
-  if (clicked.length > 0) {
+  if (clicked.length > 0) {//Calling functions of sound and burst when clicking specific flower
     startSound();
     playDay(clicked[0]);
     burst(clicked[0]);
