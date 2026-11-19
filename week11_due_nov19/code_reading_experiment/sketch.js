@@ -32,18 +32,20 @@ const diary = {
 const baseFreq = 220;
 const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
 
-let blooms = [];
-let sparks = [];
-let metric = "steps";
-let sorted = false;
-let spotlight = 0;
-let osc;
-let caption;
-let metricMenu;
+// let blooms = [];
+// let sparks = [];
+// let metric = "steps";
+// let sorted = false;
+// let spotlight = 0;
+// let osc;
+// let caption;
+// let metricMenu; 
+@mocha404 declares a new varible
+
 
 function setup() {
-  createCanvas(600, 600);
-  colorMode(HSB, 360, 100, 100, 100);
+  // createCanvas(600, 600); @mocha404 create canvas that's 600 x 600 px
+  // colorMode(HSB, 360, 100, 100, 100); @mocha404 Setting the Hue/Saturation/Brightness
 
   createElement("h2", `${diary.title} (${diary.collected})`);
 
@@ -70,8 +72,8 @@ function setup() {
   }, 2500);
 }
 
-function draw() {
-  background(230, 30, 12);
+// function draw() {
+//   background(230, 30, 12); // draw red background
 
   drawHub();
 
@@ -172,21 +174,23 @@ function burst(bloom) {
   }
 }
 
-function startSound() {
-  userStartAudio();
-  if (!osc.started) {
-    osc.start();
+// function startSound() {
+//   userStartAudio();
+//   if (!osc.started) {
+//     osc.start();
+@mocha404 start audio that was set 
   }
 }
 
-function playDay(bloom) {
-  let octave = keyIsDown(SHIFT) ? 2 : 1;
-  let freq = baseFreq * scale[bloom.mood.note] * octave;
-  let duration = map(bloom.entry.sleep, 4, 10, 150, 600);
-  osc.freq(freq);
-  osc.amp(0.3, 0.02);
-  setTimeout(() => osc.amp(0, 0.2), duration);
+// function playDay(bloom) {
+//   let octave = keyIsDown(SHIFT) ? 2 : 1;
+//   let freq = baseFreq * scale[bloom.mood.note] * octave;
+//   let duration = map(bloom.entry.sleep, 4, 10, 150, 600);
+//   osc.freq(freq);
+//   osc.amp(0.3, 0.02);
+//   setTimeout(() => osc.amp(0, 0.2), duration);
 }
+@mocha404 change the octave lower 
 
 function playWeek() {
   blooms.forEach((bloom, i) => {
