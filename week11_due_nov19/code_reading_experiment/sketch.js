@@ -32,30 +32,28 @@ const diary = {
 const baseFreq = 220;
 const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
 
-// let blooms = [];
-// let sparks = [];
-// let metric = "steps";
-// let sorted = false;
-// let spotlight = 0;
-// let osc;
-// let caption;
-// let metricMenu; 
-@mocha404 declares a new varible
-
+let blooms = [];
+let sparks = [];
+let metric = "steps";
+let sorted = false;
+let spotlight = 0;
+let osc;
+let caption;
+let metricMenu;
 
 function setup() {
-  // createCanvas(600, 600); @mocha404 create canvas that's 600 x 600 px
-  // colorMode(HSB, 360, 100, 100, 100); @mocha404 Setting the Hue/Saturation/Brightness
+  createCanvas(600, 600);
+  colorMode(HSB, 360, 100, 100, 100);
 
   createElement("h2", `${diary.title} (${diary.collected})`);
 
-  let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps);
+  let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps); //@nefelih creates a variable that stores the days that you completed more than your goal number of steps
   createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`);
 
-  metricMenu = createSelect();
+  metricMenu = createSelect(); //@nefelih creates a menu
   Object.keys(diary.units).forEach((key) => metricMenu.option(key));
-  metricMenu.selected(metric);
-  metricMenu.changed(() => {
+  metricMenu.selected(metric); //@nefelih choose steps from days object
+  metricMenu.changed(() => { //@nefelih when it changes, call buildlBlooms
     metric = metricMenu.value();
     buildBlooms();
   });
@@ -72,8 +70,8 @@ function setup() {
   }, 2500);
 }
 
-// function draw() {
-//   background(230, 30, 12); // draw red background
+function draw() {
+  background(230, 30, 12);
 
   drawHub();
 
@@ -92,21 +90,21 @@ function setup() {
   caption.html(shown.entry.day + ": " + shown.entry[metric] + " " + diary.units[metric]);
 }
 
-function buildBlooms() {
-  let range = metricRange(metric);
+function buildBlooms() { //@nefelih a function that takes no arguments that calls DayBloom based off of a sorted array of days from the diary
+  let range = metricRange(metric); 
   let entries = diary.days;
   if (sorted) {
     let copy = [];
     entries.forEach((entry) => {
       copy.push(entry);
     });
-    copy.sort((a, b) => b[metric] - a[metric]);
+    copy.sort((a, b) => b[metric] - a[metric]); //@nefelih sorts based off of steps per day
     entries = copy;
   }
   blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
 }
 
-function metricRange(key) {
+function metricRange(key) { //@nefelih returns a sorted list of days by min -> max of number of steps per day
   let values = diary.days.map((d) => d[key]);
   return { min: min(values), max: max(values) };
 }
@@ -116,7 +114,7 @@ function average(key) {
   return total / diary.days.length;
 }
 
-function drawHub() {
+function drawHub() { //@nefelih create a bloom of "circles" <- each circle is a "hub" correlating to the number of steps per day
   let avg = average(metric);
   let range = metricRange(metric);
   let hubSize = map(avg, range.min, range.max, 60, 160);
@@ -174,23 +172,21 @@ function burst(bloom) {
   }
 }
 
-// function startSound() {
-//   userStartAudio();
-//   if (!osc.started) {
-//     osc.start();
-@mocha404 start audio that was set 
+function startSound() {
+  userStartAudio();
+  if (!osc.started) {
+    osc.start();
   }
 }
 
-// function playDay(bloom) {
-//   let octave = keyIsDown(SHIFT) ? 2 : 1;
-//   let freq = baseFreq * scale[bloom.mood.note] * octave;
-//   let duration = map(bloom.entry.sleep, 4, 10, 150, 600);
-//   osc.freq(freq);
-//   osc.amp(0.3, 0.02);
-//   setTimeout(() => osc.amp(0, 0.2), duration);
+function playDay(bloom) {
+  let octave = keyIsDown(SHIFT) ? 2 : 1;
+  let freq = baseFreq * scale[bloom.mood.note] * octave;
+  let duration = map(bloom.entry.sleep, 4, 10, 150, 600);
+  osc.freq(freq);
+  osc.amp(0.3, 0.02);
+  setTimeout(() => osc.amp(0, 0.2), duration);
 }
-@mocha404 change the octave lower 
 
 function playWeek() {
   blooms.forEach((bloom, i) => {
