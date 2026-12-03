@@ -146,18 +146,18 @@ function drawHub() {
   textAlign(CENTER, CENTER);
   text(`avg ${metric}\n${nf(avg, 1, 1)}`, width / 2, height / 2);
 }
-
+//
 function drawSparks() {
-  sparks.forEach((s) => {
+  sparks.forEach((s) => {//for every elements (called s) in sparks
     s.x += s.vx;
     s.y += s.vy;
-    s.vy += 0.05;
+    s.vy += 0.05; //changing position
     s.life -= 2;
     stroke(s.hue, 50, 100, s.life);
     strokeWeight(3);
-    point(s.x, s.y);
+    point(s.x, s.y);//drawing dots
   });
-  sparks = sparks.filter((s) => s.life > 0);
+  sparks = sparks.filter((s) => s.life > 0);//filtering out the s that its life <=0
 }
 
 function burst(bloom) { //@nefelih creates particle effects "sparks"
