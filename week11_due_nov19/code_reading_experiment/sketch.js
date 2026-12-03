@@ -45,7 +45,7 @@ let metricMenu;
 // geratanvi: this is going to create a canvas 600x600 and switch colours from hsb to rgb. 
 function setup() {
   createCanvas(600, 600);
-  colorMode(HSB, 360, 100, 100, 100);
+  colorMode(HSB, 360, 100, 100, 100);// some funtion
 
   createElement("h2", `${diary.title} (${diary.collected})`);//Create titles
 
@@ -75,7 +75,7 @@ function setup() {
 function draw() {
   background(230, 30, 12);
 
-  drawHub();
+  drawHub();// some function
 
   blooms.forEach((bloom, i) => {
     bloom.update();
