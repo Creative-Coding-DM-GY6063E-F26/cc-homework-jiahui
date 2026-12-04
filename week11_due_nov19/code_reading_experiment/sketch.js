@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 //@kristitang-dev
 //Below are the dataset
 const diary = {
@@ -276,3 +277,283 @@ class DayBloom { //@nefelih an object/class DayBloom constructed in buildBloom f
     return dist(mx, my, this.x, this.y) < this.size * 0.6;
   }
 }
+=======
+//@kristitang-dev
+//Below are the dataset
+const diary = {
+  title: "One Week, Logged",
+  collected: "Nov 10 - Nov 16",
+  units: {
+    sleep: "hours of sleep",
+    coffee: "cups of coffee",
+    steps: "steps",
+    screen: "hours of screen time"
+  },
+  goals: {
+    sleep: 8,
+    steps: 8000
+  },
+  moods: {
+    tired: { hue: 220, note: 0 },
+    anxious: { hue: 0, note: 1 },
+    calm: { hue: 160, note: 2 },
+    focused: { hue: 45, note: 4 },
+    joyful: { hue: 300, note: 7 }
+  },
+  days: [
+    { day: "Mon", sleep: 6.5, coffee: 3, steps: 7200, screen: 9.5, mood: "tired", tags: ["class", "studio"] },
+    { day: "Tue", sleep: 7.8, coffee: 2, steps: 10450, screen: 6.0, mood: "focused", tags: ["plotter", "gym"] },
+    { day: "Wed", sleep: 5.2, coffee: 4, steps: 4300, screen: 11.2, mood: "anxious", tags: ["deadline", "studio", "late night"] },
+    { day: "Thu", sleep: 8.4, coffee: 1, steps: 12800, screen: 4.5, mood: "joyful", tags: ["park", "friends"] },
+    { day: "Fri", sleep: 7.0, coffee: 2, steps: 8900, screen: 7.3, mood: "calm", tags: ["class", "cooking"] },
+    { day: "Sat", sleep: 9.1, coffee: 0, steps: 15200, screen: 3.1, mood: "joyful", tags: ["museum", "walk"] },
+    { day: "Sun", sleep: 6.9, coffee: 1, steps: 5600, screen: 8.8, mood: "calm", tags: ["laundry", "reading"] }
+  ]
+};
+// geratanvi: from what i understand 220 is the starting frequency for the sound, and the numbers in the scale are used to create different notes from that frequency. 
+const baseFreq = 220;
+const scale = [1, 9 / 8, 5 / 4, 4 / 3, 3 / 2, 5 / 3, 15 / 8, 2];
+// geratanvi: bloom and sparks are arrays that will store the visual elements, the default metric is set to steps, while sorted and spotlight seem to control how the visuals are organised 
+let blooms = [];
+let sparks = [];
+let metric = "steps";
+let sorted = false;
+let spotlight = 0;
+let osc;
+let caption;
+let metricMenu;
+// geratanvi: this is going to create a canvas 600x600 and switch colours from hsb to rgb. 
+function setup() {
+  createCanvas(600, 600);
+  colorMode(HSB, 360, 100, 100, 100);// some funtion
+
+  createElement("h2", `${diary.title} (${diary.collected})`);//Create titles
+
+  let activeDays = diary.days.filter((d) => d.steps >= diary.goals.steps);
+  createP(`${activeDays.length} of ${diary.days.length} days hit ${diary.goals.steps} steps`); //Show active/current day
+
+  metricMenu = createSelect();
+  Object.keys(diary.units).forEach((key) => metricMenu.option(key));
+  metricMenu.selected(metric);
+  metricMenu.changed(() => {
+    metric = metricMenu.value();
+    buildBlooms();
+  });
+// gertanvi: this section sets up both sounds and visuals, the oscilator starts silently and builbloom() seems to generate flowers using the diary data
+  caption = createP("");//initalize
+
+  osc = new p5.Oscillator("triangle");
+  osc.amp(0);
+
+  buildBlooms();
+// geratanvi: automatically moves the spotlight from one bloom to another in every 2.5 seconds, I think the % makes sure it starts again from the first bloom instead of going past the end of the array. 
+  setInterval(() => {
+    spotlight = (spotlight + 1) % blooms.length;
+  }, 2500); //change spotlight every 2.5s
+}
+//geratanvi: i understand this as main animation loop 
+function draw() {
+  background(230, 30, 12);
+
+  drawHub();// some function
+
+  blooms.forEach((bloom, i) => {
+    bloom.update();
+    bloom.display(i === spotlight);
+  });
+
+  drawSparks();
+//geratanvi: when the mouse moves over another bloom, that one takes priority and its information gets displayed instead.
+  let shown = blooms[spotlight];
+  let hovered = blooms.find((b) => b.contains(mouseX, mouseY));
+  if (hovered) {
+    shown = hovered;
+  }
+  caption.html(shown.entry.day + ": " + shown.entry[metric] + " " + diary.units[metric]);
+}
+
+function buildBlooms() {// Create DayBloom objects for each diary entry
+  let range = metricRange(metric);
+  let entries = diary.days;
+  if (sorted) {
+    let copy = [];
+    entries.forEach((entry) => {
+      copy.push(entry);
+    });
+    copy.sort((a, b) => b[metric] - a[metric]);
+    entries = copy;
+  }
+  blooms = entries.map((entry, i) => new DayBloom(entry, i, entries.length, range));
+}
+
+function metricRange(key) { //@nefelih takes in a key (what data point in the days object it wants to access) and returns the minimum and maximum steps days
+  let values = diary.days.map((d) => d[key]);
+  return { min: min(values), max: max(values) };
+}
+
+function average(key) {
+  let total = diary.days.reduce((sum, d) => sum + d[key], 0);
+  return total / diary.days.length;
+}
+
+function drawHub() {
+  let avg = average(metric);
+  let range = metricRange(metric);
+  let hubSize = map(avg, range.min, range.max, 60, 160);
+
+  push();
+  translate(width / 2, height / 2);
+
+  blooms.forEach((b) => { //@nefelih adjust the stroke of each bloom based on mood and the weight on sleep
+    stroke(b.mood.hue, 40, 80, 40);
+    strokeWeight(map(b.entry.sleep, 4, 10, 0.5, 6));
+    line(0, 0, b.x - width / 2, b.y - height / 2);
+  });
+
+  noFill();
+  stroke(0, 0, 100, 30);
+  strokeWeight(1);
+  circle(0, 0, hubSize);
+
+  let sweep = map(millis() % 7000, 0, 7000, 0, TWO_PI) - HALF_PI;
+  rotate(sweep);
+  stroke(0, 0, 100, 60);
+  line(hubSize / 2, 0, 150, 0);
+  pop();
+
+  noStroke();
+  fill(0, 0, 100);
+  textAlign(CENTER, CENTER);
+  text(`avg ${metric}\n${nf(avg, 1, 1)}`, width / 2, height / 2);
+}
+//
+function drawSparks() {
+  sparks.forEach((s) => {//for every elements (called s) in sparks
+    s.x += s.vx;
+    s.y += s.vy;
+    s.vy += 0.05; //changing position
+    s.life -= 2;
+    stroke(s.hue, 50, 100, s.life);
+    strokeWeight(3);
+    point(s.x, s.y);//drawing dots
+  });
+  sparks = sparks.filter((s) => s.life > 0);//filtering out the s that its life <=0
+}
+
+function burst(bloom) { //@nefelih creates particle effects "sparks"
+  let count = (bloom.entry.coffee + 1) * 8;
+  for (let i = 0; i < count; i++) {
+    sparks.push({
+      x: bloom.x,
+      y: bloom.y,
+      vx: random(-3, 3),
+      vy: random(-3, 3),
+      life: 100,
+      hue: bloom.mood.hue
+    });
+  }
+}
+
+function startSound() {
+  userStartAudio();
+  if (!osc.started) {
+    osc.start();
+  }
+}
+
+function playDay(bloom) {
+  let octave = keyIsDown(SHIFT) ? 2 : 1;
+  let freq = baseFreq * scale[bloom.mood.note] * octave;
+  let duration = map(bloom.entry.sleep, 4, 10, 150, 600);
+  osc.freq(freq);
+  osc.amp(0.3, 0.02);
+  setTimeout(() => osc.amp(0, 0.2), duration);
+}
+
+function playWeek() {
+  blooms.forEach((bloom, i) => {
+    setTimeout(() => {
+      spotlight = i;
+      playDay(bloom);
+      burst(bloom);
+    }, i * 450);
+  });
+}
+
+function mousePressed() {
+  let clicked = blooms.filter((b) => b.contains(mouseX, mouseY));
+  if (clicked.length > 0) {//Calling functions of sound and burst when clicking specific flower
+    startSound();
+    playDay(clicked[0]);
+    burst(clicked[0]);
+  }
+}
+
+function keyPressed() {
+  if (key === "s") { //@nefelih if you press s, sort the blooms using buildBlooms function (low to high)
+    sorted = !sorted;
+    buildBlooms();
+  } else if (key === "p") { //@nefelih if you press p start the sound manager
+    startSound();
+    playWeek();
+  } else if (key >= "1" && key <= "4") { //@nefelih which number key you press determines what "metric" it uses from the data collected each day, if none is selected, the metric is steps
+    metric = Object.keys(diary.units)[int(key) - 1];
+    metricMenu.selected(metric);
+    buildBlooms();
+  }
+}
+
+class DayBloom { //@nefelih an object/class DayBloom constructed in buildBloom function
+  constructor(entry, index, total, range) {
+    this.entry = entry;
+    this.mood = diary.moods[entry.mood];
+    this.angle = map(index, 0, total, 0, TWO_PI) - HALF_PI;
+    this.x = width / 2 + cos(this.angle) * 200;
+    this.y = height / 2 + sin(this.angle) * 200;
+    this.size = map(entry[metric], range.min, range.max, 35, 95);
+    this.petals = entry.coffee + 3;
+    this.seed = random(1000);
+    this.grow = 0;
+  }
+
+  update() { //@nefelih if it is growing, lerp/smoothly transition to new size
+    this.grow = lerp(this.grow, 1, 0.08);
+  }
+
+  display(isSpotlit) { //@nefelih if the mouse hovers over the bloom, have the bloom "bloom"
+    let lit = isSpotlit || this.contains(mouseX, mouseY);
+
+    push();
+    translate(this.x, this.y);
+    rotate(frameCount * 0.002 * this.petals);
+
+    fill(this.mood.hue, 60, lit ? 100 : 65, 85);
+    stroke(this.mood.hue, 80, 40);
+    strokeWeight(1);
+    beginShape();
+    for (let a = 0; a < TWO_PI; a += 0.05) {
+      let wobble = noise(this.seed + cos(a), this.seed + sin(a), frameCount * 0.01);
+      let petal = abs(sin(a * this.petals / 2));
+      let r = this.size * this.grow * (0.5 + petal * 0.5) * (0.8 + wobble * 0.4);
+      vertex(cos(a) * r, sin(a) * r);
+    }
+    endShape(CLOSE);
+
+    if (this.entry.sleep >= diary.goals.sleep) { //@nefelih if there is less sleep than the goal sleep amount, do not fill, and change the stroke
+      noFill();
+      stroke(0, 0, 100, 60);
+      circle(0, 0, this.size * 1.3 * this.grow);
+    }
+    pop();
+
+    noStroke();
+    fill(0, 0, lit ? 0 : 100);
+    textAlign(CENTER, CENTER);
+    text(this.entry.day, this.x, this.y);
+  }
+
+  contains(mx, my) { //@nefelih function returning if the mouse is within the area of the bloom
+    return dist(mx, my, this.x, this.y) < this.size * 0.6;
+  }
+}
+>>>>>>> 5683ab88cea3e00dfd854f7973a19cb86abb79ab
