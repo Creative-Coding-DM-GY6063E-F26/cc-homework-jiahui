@@ -17,14 +17,13 @@ let hands = [];
 let handModelReady = false;
 
 let characters = [
-  "口", "玉", "𠃌", "冫", "正", "攵", "一", "夕", "匕",
-  "又", "亦", "巳", "廾", "爪", "冖", "𠂇", "又"
+  "口", "玉", "𠃌", "冫", "正", " 攵", "一", " 夕", " 匕", " 又", " 亦", " 巳", " 廾", " 爪", " 冖", " 𠂇", " 又",
 ];
 
 let fallingTexts = [];
 let pile = [];
 
-let gravity = 0.08;
+let gravity = 0.02;
 let mouthThreshold = 0.045;
 
 let draggedText = null;
